@@ -728,3 +728,44 @@ conditioning response/probe before deciding on generated coarse context. No
 threshold is retrospectively declared a pass, no extra training is authorized
 by this script, and a positive confirmation cannot remove the coarse model's
 first-shell and mean biases.
+
+## Autonomous confirmation review and spatial coupling diagnostic
+
+Job62000202 completed in63 scheduler seconds. On32 additional planes spanning29
+snapshot rows, checkpoint3000/Euler64 produced residual energy0.932 of real and
+relative spectral L1 error0.087. Band ratios48–63/64–95/96–143/144–272 were
+0.914/0.987/0.689/2.801. Low-mode errors remained below2.7e-6 normalized units.
+On the eight matched conditioning pairs, correct/shuffled spectral L1 was
+0.0768/0.0803. Residual output changed by0.508 of correct residual RMS, but
+teacher-forced shuffled/correct prediction MSE was only1.025, with correct
+conditioning better in5/8 cases. Sensitivity is established in this sample;
+useful conditioning/generalization is not yet established. The planes and
+snapshot rows are not independence-validated.
+
+The next diagnostic retains saved weights, the32 selected planes and new noise
+seeds, and expands the shuffled subset to all32. It additionally measures the
+spatial correlation of smoothed planar coarse-gradient energy and residual
+energy. The envelope mask retains integer radius<16, and both gradient and
+residual energy maps use that same mask. Correct, real, shuffled-to-original and
+shuffled-to-donor alignments are reported separately. This is a descriptive
+cross-scale organization check, not a full3D strain statistic or a conditional
+likelihood. A shift of generated energy toward donor gradients would indicate
+context-sensitive organization; correct-context agreement with real alignment
+would be supporting evidence only. The teacher-forced probe is retained.
+
+No training is added. The one-GPU/five-minute TOTAL cap (maximum0.0833 GPU-hours)
+now covers32 correct and32 matched shuffled samples. CPU preflight:
+
+```bash
+python3 confirm_refinement.py preflight \
+  --data "$FINE_DATA" --coarse "$COARSE_DATA" \
+  --run "$REFINEMENT_SOURCE_RUN" --shuffle-samples 32 \
+  --out runs/pilot/refinement-coupling-check.json
+```
+
+Submit with the same explicit account and permitted QoS using
+`scripts/refinement_coupling.slurm`. Outputs are under
+`runs/refinement-coupling-JOBID/reports`. Do not combine the32 correct samples
+with the earlier confirmation as if they were independent: context/noise pairs
+are intentionally reused to make the diagnostic reproducible. No automatic
+training or generated-coarse experiment is triggered by completion.

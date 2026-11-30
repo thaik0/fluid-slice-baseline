@@ -183,3 +183,16 @@ Fresh-context/conditioning confirmation validation:
   mismatch fails before module loading/work. Shell syntax, Python compilation
   and whitespace checks pass. No GPU job was submitted locally; real CUDA
   runtime, fresh-context quality and conditioning effects remain unmeasured.
+
+Spatial coupling diagnostic validation:
+
+- Six focused tests pass across the alignment helper and confirmation workflow.
+  Analytic fields with identical spectral content but shifted coarse structure
+  produce opposite alignment correlations; constant coarse fields return an
+  undefined correlation rather than NaN. Invalid fields are rejected.
+- The existing saved-weight confirmation smoke still verifies matched spectra,
+  unchanged checkpoints, preserved low modes and reserved-test isolation with
+  the new per-context spatial diagnostics. The coupling launcher dry run checks
+ 32 correct/32 shuffled Euler64 evaluations and the five-minute total cap.
+- Python compilation, shell syntax and whitespace checks pass. This validates
+  implementation only; real-data spatial organization must be measured remotely.

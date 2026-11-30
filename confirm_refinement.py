@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 import numpy as np
 import torch
+from coupling import energy_alignment
 from data import digest
 from model import FlowNet
 from prepare_coarse import file_hash
@@ -66,7 +67,7 @@ def evaluate(a,p):
     m,cm,norm,_,arrays=load_pair(a.data,a.coarse);val=arrays['val'][0];c=cm['shape'][0]
     ck=torch.load(p['checkpoint'],map_location=a.device,weights_only=False)
     model=FlowNet(**ck['config']).to(a.device);model.load_state_dict(ck['model']);model.eval()
-    sd=np.array(norm['std'])[None,:,None,None]
+    sd=np.array(norm['std'])[None,:,None,None];mu=np.array(norm['mean'])[None,:,None,None]
     refs=[];gens=[];subsetrefs=[];subsetgens=[];shuffled=[];rows=[];views=None
     for row in p['contexts']:
         row=dict(row);i=row['validation_index'];real=torch.as_tensor(np.array(val[i:i+1]),device=a.device)
@@ -80,6 +81,9 @@ def evaluate(a,p):
         rr=target.cpu().numpy()*sd;rg=(pred-ctx).cpu().numpy()*sd
         rs=spectrum(rr);gs=spectrum(rg);refs.append(rs);gens.append(gs)
         row['reference_residual_spectrum']=rs.tolist();row['generated_residual_spectrum']=gs.tolist()
+        raw_context=ctx.cpu().numpy()*sd+mu
+        row['alignment_real']=energy_alignment(raw_context[0],rr[0],m['spacing'],min(16,c/6))
+        row['alignment_correct']=energy_alignment(raw_context[0],rg[0],m['spacing'],min(16,c/6))
         donor=row['donor_validation_index']
         if donor is not None:
             other=torch.as_tensor(np.array(val[donor:donor+1]),device=a.device);wrong=low(other,c)
@@ -90,6 +94,8 @@ def evaluate(a,p):
             if error>1e-4:raise ValueError('Ablation changed the carrier low modes')
             alt_r=(alt-ctx).cpu().numpy()*sd;subsetrefs.append(rs);subsetgens.append(gs);shuffled.append(spectrum(alt_r))
             row['shuffled_residual_spectrum']=shuffled[-1].tolist()
+            row['alignment_shuffled_to_original']=energy_alignment(raw_context[0],alt_r[0],m['spacing'],min(16,c/6))
+            row['alignment_shuffled_to_donor']=energy_alignment((wrong.cpu().numpy()*sd+mu)[0],alt_r[0],m['spacing'],min(16,c/6))
             row['correct_residual_mean_square_physical']=float(np.mean(rg**2))
             row['shuffled_minus_correct_mean_square_physical']=float(np.mean((alt_r-rg)**2))
             # The same held-out residual/noise state tests correct vs mismatched context.
@@ -105,12 +111,19 @@ def evaluate(a,p):
     selected=[r for r in rows if r['donor_validation_index'] is not None]
     good_mse=np.array([r['teacher_forced_t05_correct_mse'] for r in selected]);bad_mse=np.array([r['teacher_forced_t05_shuffled_mse'] for r in selected])
     response=np.sqrt(sum(r['shuffled_minus_correct_mean_square_physical'] for r in selected)/max(sum(r['correct_residual_mean_square_physical'] for r in selected),1e-30))
-    report=dict(plan=p,samples=rows,all_fresh=stats(refs,gens,c),matched_subset_correct=stats(subsetrefs,subsetgens,c),matched_subset_shuffled=stats(subsetrefs,shuffled,c),conditioning=dict(residual_change_rms_over_correct_rms=float(response),teacher_forced_t05_correct_mse=float(good_mse.mean()),teacher_forced_t05_shuffled_mse=float(bad_mse.mean()),teacher_forced_t05_shuffled_over_correct=float(bad_mse.mean()/max(good_mse.mean(),1e-30)),contexts_with_lower_correct_mse=int((good_mse<bad_mse).sum()),contexts=len(selected)),evaluation_source_hashes={f:file_hash(f) for f in ['confirm_refinement.py','refinement.py','model.py']},warning=WARNING)
+    report=dict(plan=p,samples=rows,all_fresh=stats(refs,gens,c),matched_subset_correct=stats(subsetrefs,subsetgens,c),matched_subset_shuffled=stats(subsetrefs,shuffled,c),conditioning=dict(residual_change_rms_over_correct_rms=float(response),teacher_forced_t05_correct_mse=float(good_mse.mean()),teacher_forced_t05_shuffled_mse=float(bad_mse.mean()),teacher_forced_t05_shuffled_over_correct=float(bad_mse.mean()/max(good_mse.mean(),1e-30)),contexts_with_lower_correct_mse=int((good_mse<bad_mse).sum()),contexts=len(selected)),evaluation_source_hashes={f:file_hash(f) for f in ['confirm_refinement.py','refinement.py','model.py','coupling.py']},warning=WARNING)
+    alignment={}
+    for key in ['alignment_real','alignment_correct','alignment_shuffled_to_original','alignment_shuffled_to_donor']:
+        vals=[r[key]['gradient_energy_envelope_correlation'] for r in selected if r[key]['gradient_energy_envelope_correlation'] is not None]
+        alignment[key]=dict(valid_contexts=len(vals),mean=float(np.mean(vals)) if vals else None,median=float(np.median(vals)) if vals else None)
+    report['spatial_alignment']=alignment
     write(out/'confirmation.json',report)
     lines=['# Fresh-context refinement confirmation','',WARNING,'','| Evaluation | Residual / real | Spectrum relative L1 |','|---|---|---|']
     for label,key in [(f'{len(rows)} fresh contexts','all_fresh'),('Matched subset: correct context','matched_subset_correct'),('Matched subset: shuffled context','matched_subset_shuffled')]:
         s=report[key];lines.append(f'| {label} | {s["residual_energy_ratio"]:.3f} | {s["residual_spectrum_relative_l1"]:.3f} |')
     lines+=['',f'Conditioning response RMS / correct residual RMS: {response:.3f}',f'Teacher-forced shuffled / correct MSE: {report["conditioning"]["teacher_forced_t05_shuffled_over_correct"]:.3f}','','Output low modes and initial noise are identical in each correct/shuffled pair. Only model conditioning changes. Spectrum agreement alone does not establish useful conditioning.']
+    lines+=['','Descriptive gradient-energy / residual-energy alignment (matched contexts):']
+    for key,value in alignment.items():lines.append(f'- {key}: mean correlation {value["mean"]}; valid contexts {value["valid_contexts"]}')
     (out/'summary.md').write_text('\n'.join(lines)+'\n')
     import matplotlib
     matplotlib.use('Agg');import matplotlib.pyplot as plt
