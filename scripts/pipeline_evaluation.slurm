@@ -45,4 +45,4 @@ import json,os
 from pathlib import Path
 (Path(os.environ['PIPELINE_OUTPUT'])/'budget.json').write_text(json.dumps(dict(account=os.environ['GPU_ACCOUNT'],job_id=os.environ['SLURM_JOB_ID'],gpus=1,max_wall_minutes=5,max_gpu_hours=5/60,estimated_max_standard_shared_gpu_node_hours=5/60/4,scope='saved three coarse models:32 coarse samples each,8 refinements each,Euler64;no training',retry='none'),indent=2))
 PY
-srun "$PYTHON_BIN" evaluate_pipeline.py evaluate --data "$FINE_DATA" --coarse "$COARSE_DATA" --refiner "$PIPELINE_REFINER" --coarse-checkpoints "$COARSE_CKPT_42" "$COARSE_CKPT_43" "$COARSE_CKPT_44" --out "$OUT/reports" --device cuda --coarse-samples 32 --fine-samples 8 --reference-samples 32 --steps 64
+srun "$PYTHON_BIN" evaluate_pipeline.py evaluate --data "$FINE_DATA" --coarse "$COARSE_DATA" --refiner "$PIPELINE_REFINER" --coarse-checkpoints "$COARSE_CKPT_42" "$COARSE_CKPT_43" "$COARSE_CKPT_44" --out "$OUT/reports" --device cuda --coarse-samples 32 --fine-samples 8 --reference-samples 0 --steps 64

@@ -851,3 +851,25 @@ TOTAL (maximum0.0833 GPU-hours), no retries. Outputs:
 The Gaussian reference and new generated coarse features should be compared
 alongside inherited low-mode deficits and residual quality before deciding
 whether further training is justified.
+
+Reference audit note for pipeline62268398: the original32 fine-reference indices
+selected by `linspace` were not balanced over z/time. Their shell1 energy was
+1.56265 versus1.21473 for the full128-plane reference (28.6% higher). The original
+fine ratios must not be compared directly with coarse ratios from all128 planes;
+the refined eight samples are also a subset of each32-sample coarse ensemble.
+The matched generated carrier/refined spectra agree to roughly4.2e-11 absolute
+in common shells, so no low-mode degradation occurred during refinement.
+`audit_reference.py` recomputes the canonical full-validation fine/residual
+reference with CPU work only. It agrees with coarse reference shells1–16 to
+relative error5.2e-10. Future pipeline evaluations default to all validation
+planes (`--reference-samples 0`); the original report remains unchanged and its
+corrected metrics are reported separately. No additional GPU generation is
+required for this correction.
+
+`phase_surrogate.py` controls an additional statistical concern: pooled increment
+flatness can include differences in energy between planes. The surrogate keeps
+each real validation plane's means and full component auto/cross spectra, while
+randomizing common Fourier mode phases. It reports pooled and per-plane
+increment flatness. This tests whether higher-order discrepancies remain after
+preserving per-plane second-order statistics, using CPU work only. No neural
+training or test data are involved.

@@ -217,3 +217,14 @@ Saved-weight pipeline validation:
   eight refinements each, Euler64, and one GPU/five-minute total budget. Shell
   syntax, Python compilation and whitespace checks pass. Real composition
   results remain to be measured; no additional training is part of this test.
+
+Canonical-reference and phase-control validation:
+
+- An analytic two-plane reference test verifies full-population averaging and
+  exact separation of low/high physical Fourier modes. The remote128-plane
+  canonical audit matches prepared coarse common shells to relative5.2e-10.
+- The pipeline smoke now exercises the all-validation default explicitly.
+  A phase-surrogate test checks exact means and all component cross spectra
+  while detecting a change in higher-order spatial structure.
+- Five focused pipeline/reference/phase tests pass. No new GPU generation was
+  used for these audits. They correct reference bookkeeping, not model outputs.

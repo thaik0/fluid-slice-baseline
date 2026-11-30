@@ -34,8 +34,9 @@ def test_saved_pipeline_smoke_and_checkpoint_data_rejection(tmp_path):
     torch.save(dict(args=dict(seed=42,patch=8),model=FlowNet(**cfg).state_dict(),config=cfg,normalization=cn,manifest=cm),cp)
     torch.save(dict(kind='real_coarse_conditional_residual',history=[dict(step=3000)],args=dict(seed=42),config=rcfg,model=FlowNet(**rcfg).state_dict(),manifest=m,coarse_manifest=cm,normalization=norm),rp)
     before=[file_hash(cp),file_hash(rp)];plan=preflight(fine,coarse,rp,[cp])
-    a=Namespace(data=str(fine),coarse=str(coarse),refiner=str(rp),coarse_checkpoints=[str(cp)],out=str(tmp_path/'reports'),device='cpu',coarse_samples=2,fine_samples=2,reference_samples=2,steps=2)
+    a=Namespace(data=str(fine),coarse=str(coarse),refiner=str(rp),coarse_checkpoints=[str(cp)],out=str(tmp_path/'reports'),device='cpu',coarse_samples=2,fine_samples=2,reference_samples=0,steps=2)
     evaluate(a,plan);r=json.loads((tmp_path/'reports/pipeline.json').read_text())
+    assert r['reference_indices']==[0,1]
     assert len(r['models'])==1 and len(r['models'][0]['samples'])==2
     assert max(s['max_normalized_low_mode_error'] for s in r['models'][0]['samples'])<1e-5
     assert before==[file_hash(cp),file_hash(rp)] and not (fine/'test.npy').exists()

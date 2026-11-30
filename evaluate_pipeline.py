@@ -48,12 +48,13 @@ def evaluate(a,plan):
     if out.exists() and any(out.iterdir()):raise ValueError('Use a fresh output directory')
     out.mkdir(parents=True,exist_ok=True);write(out/'plan.json',plan)
     m,cm,norm,cn,arrays=load_pair(a.data,a.coarse);n=m['shape'][0];c=cm['shape'][0]
-    if not 1<=a.fine_samples<=a.coarse_samples or a.reference_samples<1:raise ValueError('Invalid sample counts')
-    if a.reference_samples>len(arrays['val'][0]):raise ValueError('Reference exceeds available planes')
+    reference_count=len(arrays['val'][0]) if a.reference_samples==0 else a.reference_samples
+    if not 1<=a.fine_samples<=a.coarse_samples or reference_count<1:raise ValueError('Invalid sample counts')
+    if reference_count>len(arrays['val'][0]):raise ValueError('Reference exceeds available planes')
     mu=np.array(norm['mean'])[None,:,None,None];sd=np.array(norm['std'])[None,:,None,None]
     cmu=np.array(cn['mean'])[None,:,None,None];csd=np.array(cn['std'])[None,:,None,None]
     coarse_ref=np.asarray(arrays['val'][1],dtype='float64')*csd+cmu
-    ref_ids=np.linspace(0,len(arrays['val'][0])-1,a.reference_samples,dtype=int).tolist()
+    ref_ids=np.linspace(0,len(arrays['val'][0])-1,reference_count,dtype=int).tolist()
     refspec=[];refres=[];refmeans=[];refalign=[]
     for i in ref_ids:
         x=np.asarray(arrays['val'][0][i:i+1],dtype='float64')*sd+mu
@@ -114,9 +115,9 @@ def evaluate(a,plan):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['preflight','evaluate']);p.add_argument('--data',required=True);p.add_argument('--coarse',required=True);p.add_argument('--refiner',required=True);p.add_argument('--coarse-checkpoints',nargs='+',required=True);p.add_argument('--out',required=True);p.add_argument('--device',default='cpu');p.add_argument('--coarse-samples',type=int,default=32);p.add_argument('--fine-samples',type=int,default=8);p.add_argument('--reference-samples',type=int,default=32);p.add_argument('--steps',type=int,default=64)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['preflight','evaluate']);p.add_argument('--data',required=True);p.add_argument('--coarse',required=True);p.add_argument('--refiner',required=True);p.add_argument('--coarse-checkpoints',nargs='+',required=True);p.add_argument('--out',required=True);p.add_argument('--device',default='cpu');p.add_argument('--coarse-samples',type=int,default=32);p.add_argument('--fine-samples',type=int,default=8);p.add_argument('--reference-samples',type=int,default=0,help='0 means all validation planes; preferred canonical reference');p.add_argument('--steps',type=int,default=64)
     a=p.parse_args()
-    if min(a.coarse_samples,a.fine_samples,a.reference_samples,a.steps)<1:p.error('Counts must be positive')
+    if min(a.coarse_samples,a.fine_samples,a.steps)<1 or a.reference_samples<0:p.error('Counts must be positive; reference=0 selects all validation')
     plan=preflight(a.data,a.coarse,a.refiner,a.coarse_checkpoints)
     if a.command=='preflight':
         load_pair(a.data,a.coarse);Path(a.out).parent.mkdir(parents=True,exist_ok=True);write(a.out,plan);print(json.dumps(plan,indent=2))
