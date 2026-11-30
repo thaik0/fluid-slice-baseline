@@ -196,3 +196,12 @@ Spatial coupling diagnostic validation:
  32 correct/32 shuffled Euler64 evaluations and the five-minute total cap.
 - Python compilation, shell syntax and whitespace checks pass. This validates
   implementation only; real-data spatial organization must be measured remotely.
+
+Gaussian Fourier null validation:
+
+- Two focused tests pass. A rank-one cross-channel Fourier covariance preserves
+  exact component phase/amplitude relationships in sampled real fields, seeded
+  draws are reproducible, and a400-draw check recovers the analytic variance.
+- Increment-flatness diagnostics distinguish a Gaussian field from an
+  intermittent synthetic field. No GPU allocation or neural training is used
+  by this CPU reference. Real-data null features remain to be measured.

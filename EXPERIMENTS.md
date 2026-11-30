@@ -769,3 +769,29 @@ Submit with the same explicit account and permitted QoS using
 with the earlier confirmation as if they were independent: context/noise pairs
 are intentionally reused to make the diagnostic reproducible. No automatic
 training or generated-coarse experiment is triggered by completion.
+
+## Training-fitted Gaussian cross-spectral null (CPU)
+
+`coarse_null.py` fits the joint complex Fourier covariance of the three physical
+velocity components using coarse training planes only. It draws a real
+multichannel Gaussian fluctuation field with that covariance and independently
+bootstraps a joint training plane-mean vector. Correlations between means and
+fluctuations, non-Gaussian phase structure and temporal dynamics are not fitted.
+This null is a reference for what spectra alone can establish: second-order
+agreement is built into its training prior, not evidence of learned turbulence.
+
+The report compares real validation and64 null fields using spectra, plane-mean
+spread, marginal flatness and periodic increment flatness at several grid
+separations in both planar directions. Flatness is computed componentwise from
+pooled second/fourth moments, not an average of per-plane ratios. No test data
+are opened and no neural model is trained. The diagnostic limits grid size and
+sample count to keep CPU work bounded. Reserved test data stay unused.
+
+```bash
+python3 coarse_null.py --data "$COARSE_DATA" \
+  --out runs/coarse-gaussian-null --samples 64
+```
+
+Interpret higher-order/phase-sensitive structure in addition to spectra before
+calling the current2D combination a useful generator. Null agreement by itself
+neither establishes turbulence fidelity nor invalidates flow matching.
