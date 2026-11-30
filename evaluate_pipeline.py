@@ -86,7 +86,7 @@ def evaluate(a,plan):
             s=getattr(a,'coarse_seed',7200)+j
             z=torch.randn((1,len(norm['mean']),c,c),device=a.device,generator=torch.Generator(device=a.device).manual_seed(s))
             if entry['kind']=='centered_fourier_preconditioned_flow':
-                latent=generate_preconditioned(coarse_model,z,a.steps).cpu().numpy()
+                latent=generate_preconditioned(coarse_model,z,getattr(a,'coarse_steps',None) or a.steps,getattr(a,'coarse_method','euler')).cpu().numpy()
                 rng=np.random.default_rng(s);mean=codec['training_plane_means'][int(rng.integers(len(codec['training_plane_means'])))][None]
                 coarse_raw=decode_preconditioned(latent,codec['root'],mean)
             else:
@@ -134,10 +134,12 @@ def evaluate(a,plan):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['preflight','evaluate']);p.add_argument('--data',required=True);p.add_argument('--coarse',required=True);p.add_argument('--refiner',required=True);p.add_argument('--coarse-checkpoints',nargs='+',required=True);p.add_argument('--out',required=True);p.add_argument('--device',default='cpu');p.add_argument('--coarse-samples',type=int,default=32);p.add_argument('--fine-samples',type=int,default=8);p.add_argument('--reference-samples',type=int,default=0,help='0 means all validation planes; preferred canonical reference');p.add_argument('--steps',type=int,default=64);p.add_argument('--preconditioned');p.add_argument('--coarse-seed',type=int,default=7200);p.add_argument('--residual-seed',type=int,default=8200)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['preflight','evaluate']);p.add_argument('--data',required=True);p.add_argument('--coarse',required=True);p.add_argument('--refiner',required=True);p.add_argument('--coarse-checkpoints',nargs='+',required=True);p.add_argument('--out',required=True);p.add_argument('--device',default='cpu');p.add_argument('--coarse-samples',type=int,default=32);p.add_argument('--fine-samples',type=int,default=8);p.add_argument('--reference-samples',type=int,default=0,help='0 means all validation planes; preferred canonical reference');p.add_argument('--steps',type=int,default=64);p.add_argument('--preconditioned');p.add_argument('--coarse-method',choices=['euler','heun'],default='euler');p.add_argument('--coarse-steps',type=int,help='Preconditioned coarse solver steps; refiner retains --steps');p.add_argument('--coarse-seed',type=int,default=7200);p.add_argument('--residual-seed',type=int,default=8200)
     a=p.parse_args()
     if min(a.coarse_samples,a.fine_samples,a.steps)<1 or a.reference_samples<0:p.error('Counts must be positive; reference=0 selects all validation')
     plan=preflight(a.data,a.coarse,a.refiner,a.coarse_checkpoints,a.preconditioned)
+    if a.coarse_steps is not None and a.coarse_steps<1:p.error('Positive coarse step count required')
+    if (a.coarse_method!='euler' or a.coarse_steps is not None) and any(r['kind']!='centered_fourier_preconditioned_flow' for r in plan['coarse_checkpoints']):p.error('Coarse solver overrides require preconditioned checkpoints only')
     if a.command=='preflight':
         load_pair(a.data,a.coarse);Path(a.out).parent.mkdir(parents=True,exist_ok=True);write(a.out,plan);print(json.dumps(plan,indent=2))
     else:evaluate(a,plan)

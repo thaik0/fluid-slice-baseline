@@ -63,6 +63,11 @@ def test_saved_pipeline_smoke_and_checkpoint_data_rejection(tmp_path):
     evaluate(a,mixed);mr=json.loads((tmp_path/'mixed/pipeline.json').read_text())
     assert len(mr['models'])==2 and len(set(r['coarse_kind'] for r in mr['models']))==2
     assert all(r['samples'][0]['coarse_seed']==10200 and r['samples'][0]['residual_seed']==11200 for r in mr['models'])
+    a.out=str(tmp_path/'heun');a.coarse_method='heun';a.coarse_steps=3
+    evaluate(a,preflight(fine,coarse,rp,[newcp],prepared))
+    hr=json.loads((tmp_path/'heun/pipeline.json').read_text())
+    assert hr['args']['coarse_method']=='heun' and hr['args']['coarse_steps']==3 and hr['args']['steps']==2
+    assert max(r['max_normalized_low_mode_error'] for r in hr['models'][0]['samples'])<1e-5
     ck=torch.load(cp,weights_only=False);ck['normalization']['std'][0]=99;torch.save(ck,cp)
     with pytest.raises(ValueError,match='Coarse model'):preflight(fine,coarse,rp,[cp])
 

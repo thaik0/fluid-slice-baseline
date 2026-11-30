@@ -1,5 +1,7 @@
 # Fluid slice baseline
 
+Current evidence and next steps: [November30 research update](RESEARCH_STATUS.md).
+
 A small experimental generator of planar velocity cuts from periodic 3D fields.
 This is an independently implemented, single-resolution flow-matching control.
 It is not a reproduction of another fluid method or of Pyramid Flow. No dataset,

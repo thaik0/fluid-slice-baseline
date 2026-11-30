@@ -1053,3 +1053,12 @@ Small provenance and JSON reports are copied to the home run folder on exit;
 large arrays remain in scratch and are subject to scratch retention policy.
 The failed attempt remains in the resource ledger. The corrected run keeps
 the same frozen selection, weights, priors and ten-minute bound.
+
+The frozen assessment completed as62308904 (source c2caf30). See
+`RESEARCH_STATUS.md` and `results/temporal-assessment-20261130.json` for outcomes.
+For a subsequent preconditioned coarse-only evaluation, use
+`--method heun --steps 32`. For end-to-end evaluation using only preconditioned
+coarse checkpoints, use `--coarse-method heun --coarse-steps 32 --steps 64`.
+This keeps the refiner at64 Euler steps while the coarse stage uses64 model
+evaluations. Historical defaults remain Euler64; the latest coarse comparison
+does not claim a new Heun end-to-end confirmation.

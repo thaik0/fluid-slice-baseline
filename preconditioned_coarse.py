@@ -64,9 +64,15 @@ def load(data,prepared):
 
 
 @torch.no_grad()
-def generate(model,noise,steps):
-    x=project(noise)
-    for i in range(steps):x=project(x+project(model(x,i/steps))/steps)
+def generate(model,noise,steps,method='euler'):
+    if steps<1 or method not in ['euler','heun']:raise ValueError('Invalid solver')
+    x=project(noise);dt=1/steps
+    for i in range(steps):
+        v=project(model(x,i*dt))
+        if method=='euler':x=project(x+dt*v)
+        else:
+            trial=project(x+dt*v);v2=project(model(trial,(i+1)*dt))
+            x=project(x+.5*dt*(v+v2))
     return x
 
 
@@ -106,7 +112,7 @@ def evaluate(a,meta,codec):
     rs=spectrum(reference);fields=[];gaussian=[]
     for j in range(a.samples):
         s=7200+j;z=torch.randn((1,3,n,n),device=a.device,generator=torch.Generator(device=a.device).manual_seed(s))
-        y=generate(model,z,a.steps).cpu().numpy();rng=np.random.default_rng(s);mean=codec['training_plane_means'][int(rng.integers(len(codec['training_plane_means'])))][None]
+        y=generate(model,z,a.steps,getattr(a,'method','euler')).cpu().numpy();rng=np.random.default_rng(s);mean=codec['training_plane_means'][int(rng.integers(len(codec['training_plane_means'])))][None]
         raw=decode(y,codec['root'],mean);null=decode(project(z).cpu().numpy(),codec['root'],mean)
         if not np.isfinite(raw).all():raise ValueError('Nonfinite physical field')
         fields.append(raw[0]);gaussian.append(null[0])
@@ -117,7 +123,7 @@ def evaluate(a,meta,codec):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['prepare','train','evaluate']);p.add_argument('--data',required=True);p.add_argument('--prepared');p.add_argument('--out',required=True);p.add_argument('--device',default='cpu');p.add_argument('--seed',type=int,default=42);p.add_argument('--updates',type=int,default=5000);p.add_argument('--samples',type=int,default=32);p.add_argument('--steps',type=int,default=64);p.add_argument('--checkpoint')
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=['prepare','train','evaluate']);p.add_argument('--data',required=True);p.add_argument('--prepared');p.add_argument('--out',required=True);p.add_argument('--device',default='cpu');p.add_argument('--seed',type=int,default=42);p.add_argument('--updates',type=int,default=5000);p.add_argument('--samples',type=int,default=32);p.add_argument('--steps',type=int,default=64);p.add_argument('--checkpoint');p.add_argument('--method',choices=['euler','heun'],default='euler',help='Heun uses two model evaluations per step')
     a=p.parse_args()
     if min(a.updates,a.samples,a.steps)<1:p.error('Positive counts required')
     if a.command=='prepare':prepare(a.data,a.out);return

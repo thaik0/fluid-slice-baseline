@@ -1,3 +1,133 @@
+# Research update: November 30, 2026
+
+**The coarse-to-fine prototype retains useful structure on two later simulation
+windows. Keep this direction, use Heun32 as the next coarse sampling control,
+and focus the next training comparison on the remaining lowest-mode deficit.**
+There is no evidence here that the combination should be abandoned. There is
+also a substantial remaining gap to the real statistics.
+
+![Frozen temporal assessment](figures/assessment-20261130.png)
+
+The models, normalization, Fourier prior and 1,000-update checkpoint choice were
+frozen before reading fields from times 170–190 and 210–230. Each window contains
+16 preselected snapshots with four z planes each,64 planes total. The original
+reserved test interval 140–160 was not read in this pass. These new windows are
+now assessment/validation data, rather than an untouched final test set.
+
+| Reference | Mean increment-flatness error, three models | Matched Gaussian control |
+|---|---:|---:|
+| Original validation |0.101|0.250|
+| Later170–190 |0.099|0.245|
+| Later210–230 |0.105|0.254|
+
+These use Euler64 with 32 new, matched generation seeds16200–16231. The prior and
+models receive exactly the same latent noise and bootstrapped mean vectors.
+Lower error is better. All three learned models beat the Gaussian control in
+both later windows. The previous phase-randomization experiment remains the
+separate evidence for phase-dependent structure; it was not repeated here.
+
+## What the solver comparison resolves
+
+| Frozen coarse training seed | Euler64: first shell / original val | Heun32 | Heun64 |
+|---|---:|---:|---:|
+|42|0.696|0.733|0.734|
+|43|0.889|0.929|0.930|
+|44|0.955|0.995|0.997|
+
+Euler64 and Heun32 both use 64 model evaluations. Heun32 reduces spectrum L1 for
+all three seeds, with almost unchanged increment-flatness error. Doubling Heun
+steps has little additional effect. Recommend **Heun32 for subsequent coarse
+sampling comparisons**, retaining Euler64 as the historical control. This is a
+coarse-model result; a new complete Heun-sampled end-to-end confirmation has not
+been run. The refiner stays at Euler64.
+
+Seed 42's deficit survives solver convergence. Its first-shell real linear gain
+relative to its own Gaussian initialization is 0.834 under Heun32; the scalar
+projection accounts for 91.5% of its output first-shell energy. This describes
+transport shrinkage, without proving a cause in the architecture or objective.
+The matched prior itself has first-shell energy 0.965 of the original reference.
+A saved 5,000-update seed 42 checkpoint reaches 0.772 under Heun32 and improves
+spectrum L1 to 0.164, but still misses the energy. This exploratory diagnostic
+does not replace the common frozen 1,000-update candidates. Longer training or
+more sampling steps alone are not reliable fixes across seeds.
+
+## Conditional transfer and data limits
+
+The frozen 3,000-update refiner was supplied real coarse contexts from four
+snapshots in each later window, 16 fields per window. Reference residuals use
+those exact same fields.
+
+| Later window | Generated / real residual energy | Residual spectrum L1 | Generated alignment | Real alignment |
+|---|---:|---:|---:|---:|
+|170–190|0.850|0.163|0.596|0.749|
+|210–230|0.891|0.124|0.594|0.741|
+
+Alignment is correlation between smoothed planar coarse-gradient energy and
+detail energy. It is not a conditional likelihood or a full 3D strain statistic.
+The maximum normalized low-mode change is 2.4e-6. Thus conditioning still organizes
+detail at later times, while its strength and residual energy remain imperfect.
+This experiment supplies real coarse fields; it does not establish new-window
+end-to-end generation quality by itself. Comparisons of the previously saved
+unconditional pipeline spectra to the new references are explicitly labeled
+as reused draws in the full report.
+
+The new window-mean first-shell energies are 0.980 and 1.058 times the original
+validation value. This modest aggregate shift does not explain seed 42's much
+larger persistent deficit. However, within-window snapshot energies vary
+substantially. Descriptive lag-one correlations are 0.54 and 0.42 at the selected
+roughly 1.25-unit time spacing, with only 16 snapshots per estimate. Four z planes
+share each snapshot. These are correlated observations from one trajectory;
+we have not established independence, stationarity, effective sample size or
+confidence intervals. The original 10-unit guard gap is not validated by these
+numbers. Snapshot-level results are retained for a future correlation audit.
+
+The independently bootstrapped mean prior still omits mean/fluctuation
+dependence. That limitation remains unresolved, rather than being fixed by
+good mean spread or fitted spectra. These remain XY velocity cuts of 3D
+simulation fields, not a 2D fluid dynamics simulator or a 3D scalability result.
+
+## Implemented next step and resource accounting
+
+`preconditioned_coarse.py` now supports `--method heun --steps 32`, with Euler
+still the default for historical reproducibility. `evaluate_pipeline.py` accepts
+`--coarse-method heun --coarse-steps 32 --steps 64`, so the refiner retains its
+own 64 steps. Coarse overrides are restricted to preconditioned checkpoints.
+The assessment and evaluation tools share one projected sampler implementation.
+Analytic Gaussian transport tests compare Heun32 with Euler64, and the pipeline
+smoke test checks Heun coarse sampling with separate refinement steps and
+preserved low modes.
+
+No new training was needed. The next justified training experiment is one small,
+matched comparison that explicitly targets lowest-mode learning while retaining
+the Gaussian and phase controls. An analytic Gaussian bridge control variate
+or low-mode loss balancing are hypotheses to compare, not demonstrated fixes.
+Use the original validation window for selection, then predeclare a genuinely
+new assessment block. Do not tune indefinitely on these newly opened windows.
+
+Job 62308904 completed 0:0 in 205 allocated A100 seconds: 134 seconds extraction,
+57 seconds mixed reference/GPU assessment, plus startup/teardown. Job 62306740
+failed after 22 seconds when the home filesystem rejected writable arrays,
+before velocity extraction. Moving the working arrays to scratch and checking
+a tiny writable map on the compute node fixed that failure. Both attempts are
+counted: **227 allocated GPU-seconds, 0.0631 GPU-hours**. Full requested
+reservations total 0.3333 of the 0.5 GPU-hour cap. No CPU allocation was submitted,
+no training ran, and no further GPU job was launched for this assessment.
+
+Working arrays remain at
+`/pscratch/sd/t/tak86/fluid-slice-baseline/frozen-temporal-62308904/`.
+Small reports/provenance also reside at
+`~/fluid-slice-baseline/runs/frozen-temporal-62308904/` on Perlmutter. Scratch
+arrays are temporary working storage. Locally, full reports, preparation
+checksums, timing and ledger are under `runs/autonomous-20261130/`.
+The assessment source commit is `c2caf30`; assessment JSON SHA256 is
+`6adb51a959502826641985fe5aaef656d2f34e5a7768cdb4bb9d53f0feff5eaa`.
+Committed compact metrics are in
+[`results/temporal-assessment-20261130.json`](results/temporal-assessment-20261130.json).
+Rebuild the figure and summary with `collect_frozen_temporal.py` using the full
+assessment JSON and ledger. The original first-pass results follow below.
+
+---
+
 # 2D fluid generation: autonomous research pass started November 29, 2026
 
 **The 2D coarse-to-fine direction is viable as a research prototype.** A focused

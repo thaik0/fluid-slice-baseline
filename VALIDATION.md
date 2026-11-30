@@ -287,3 +287,20 @@ Frozen temporal/sampler assessment validation:
 - Launcher tests verify frozen weights, no prior refit, the declared new noise
   ranges, one GPU and a ten-minute total cap. Compilation, shell syntax and
   whitespace checks pass. Real later-window/sampler outcomes are unmeasured.
+
+## November 30 frozen temporal and sampler assessment
+
+All 89 tests pass after adding the unused-window selection/extraction and
+frozen assessment checks. Analytic Gaussian transport checks Heun32 against
+Euler64 at equal model evaluation counts; the shared sampler projects every
+stage. The pipeline smoke test additionally runs Heun coarse sampling with a
+separate refiner step count and verifies preservation of supplied low modes.
+
+Completed job62308904 assessed two fixed later windows without refitting the
+training prior, normalization or weights. Original reserved test fields were
+not used. New windows are now validation/assessment data. Their16 selected
+snapshots each are correlated, and four z planes share each snapshot. Results
+are descriptive; neither independent test performance nor temporal stationarity
+is established. Before-storage common-shell geometry errors were below1.3e-15.
+See `RESEARCH_STATUS.md` for measured transfer, solver convergence, remaining
+seed42 weakness, refiner limitations and the counted failed storage attempt.

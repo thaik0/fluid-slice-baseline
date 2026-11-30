@@ -12,7 +12,7 @@ from confirm_refinement import stats
 from coupling import energy_alignment
 from data import digest
 from model import FlowNet
-from preconditioned_coarse import project,decode,load as load_codec
+from preconditioned_coarse import project,decode,load as load_codec,generate as sample_latent
 from prepare_coarse import file_hash
 from refinement import low,high,generate,spectrum
 from run import seed,sync,write
@@ -35,18 +35,6 @@ def load_windows(root,source_manifest_sha):
         result.append((w,x,c))
     if len(result)!=len(plan['windows']) or len(prep['windows'])!=len(result):raise ValueError('Incomplete assessment preparation')
     return plan,result
-
-
-@torch.no_grad()
-def sample_latent(model,noise,steps,method):
-    if steps<1 or method not in ['euler','heun']:raise ValueError('Invalid solver')
-    x=project(noise);dt=1/steps
-    for i in range(steps):
-        v=project(model(x,i*dt))
-        if method=='euler':x=project(x+dt*v)
-        else:
-            trial=project(x+dt*v);v2=project(model(trial,(i+1)*dt));x=project(x+.5*dt*(v+v2))
-    return x
 
 
 def prior_gain(raw,prior):
