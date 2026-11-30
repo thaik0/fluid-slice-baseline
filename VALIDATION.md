@@ -205,3 +205,15 @@ Gaussian Fourier null validation:
 - Increment-flatness diagnostics distinguish a Gaussian field from an
   intermittent synthetic field. No GPU allocation or neural training is used
   by this CPU reference. Real-data null features remain to be measured.
+
+Saved-weight pipeline validation:
+
+- Three focused tests pass. Analytic coarse fields retain physical phase and
+  amplitude through interpolation and distinct coarse/fine normalizations.
+  An end-to-end synthetic evaluation checks numeric low-mode preservation,
+  checkpoint immutability, data/checkpoint mismatch/duplicate-seed rejection,
+  and reserved-test isolation. The synthetic run establishes execution only.
+- The launcher dry run verifies three saved coarse models,32 coarse samples and
+  eight refinements each, Euler64, and one GPU/five-minute total budget. Shell
+  syntax, Python compilation and whitespace checks pass. Real composition
+  results remain to be measured; no additional training is part of this test.

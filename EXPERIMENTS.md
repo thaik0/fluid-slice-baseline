@@ -795,3 +795,59 @@ python3 coarse_null.py --data "$COARSE_DATA" \
 Interpret higher-order/phase-sensitive structure in addition to spectra before
 calling the current2D combination a useful generator. Null agreement by itself
 neither establishes turbulence fidelity nor invalidates flow matching.
+
+## Spatial conditioning result and saved-weight end-to-end composition
+
+Spatial diagnostic62267733 completed in90 scheduler seconds. Across32 matched
+contexts, mean smoothed coarse-gradient/residual-energy correlation was0.750
+for real detail and0.575 for correctly conditioned generated detail. Shuffling
+reduced generated alignment with the original carrier to0.008 and produced
+0.567 alignment with the donor context. Teacher-forced correct conditioning
+improved MSE in26/32 pairs; shuffled/correct aggregate MSE was1.028. These
+controlled results support context-dependent spatial organization in this
+refiner; the weaker-than-real alignment and finest-scale spectral excess remain
+limitations. The32-plane set reuses the fresh-context confirmation and is not
+an independent replication.
+
+The CPU Gaussian null matches fitted second-order structure by construction,
+but real validation x-increment flatness at one coarse grid step was4.55/5.64/5.80
+for u/v/w, versus3.02/3.00/3.02 for the null. Spectral agreement alone therefore
+misses higher-order structure present in these planes. These are descriptive
+sample statistics in the provisional split, not a test-set claim.
+
+`evaluate_pipeline.py` composes each saved coarse model (training seeds42–44)
+with the same saved3,000-update refiner. For each coarse model it draws32
+Euler64 coarse fields, reports higher-order coarse features, and refines the
+first eight using matched residual noise seeds8200–8207. Coarse noise seeds
+7200–7231 match across models. Three coarse seeds sharing one refiner are not
+three independently trained pipelines.
+
+The composition decodes coarse normalization into physical units, applies the
+same strict radial bandlimit as preparation during Fourier interpolation, then
+encodes using fine training normalization. Removed coarse energy is reported.
+The refiner adds only residual modes and must preserve the interpolated
+carrier's plane means and common low-shell energies within numerical tolerance.
+Reports retain matched carrier spectra, so inherited-mode checks do not confuse
+different noise subsets or reference populations. Full fields are unpaired
+samples, not reconstructions; no pixel-quality claim is made.
+
+Reference full/residual spectra use32 declared validation planes. Coarse
+higher-order features use all128 prepared coarse validation fields. All arrays,
+normalizations, physical box and checkpoint manifests are checked; no reserved
+test data or new training are used. CPU preflight takes explicit paths:
+
+```bash
+python3 evaluate_pipeline.py preflight \
+  --data "$FINE_DATA" --coarse "$COARSE_DATA" \
+  --refiner "$PIPELINE_REFINER" \
+  --coarse-checkpoints "$COARSE_CKPT_42" "$COARSE_CKPT_43" "$COARSE_CKPT_44" \
+  --out runs/pilot/pipeline-check.json
+```
+
+`scripts/pipeline_evaluation.slurm` records provenance and enforces the usual
+explicit account, preflight and fresh-output guards. One GPU, five minutes
+TOTAL (maximum0.0833 GPU-hours), no retries. Outputs:
+`runs/pipeline-evaluation-JOBID/reports/{pipeline.json,summary.md,pipeline.png}`.
+The Gaussian reference and new generated coarse features should be compared
+alongside inherited low-mode deficits and residual quality before deciding
+whether further training is justified.
