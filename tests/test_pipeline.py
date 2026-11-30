@@ -43,6 +43,26 @@ def test_saved_pipeline_smoke_and_checkpoint_data_rejection(tmp_path):
     fs=r['models'][0]['fine_spectrum'];cs=r['models'][0]['matched_inherited_carrier_spectrum']
     np.testing.assert_allclose(fs[1:4],cs[1:4],atol=1e-6,rtol=1e-5)
     with pytest.raises(ValueError,match='Duplicate'):preflight(fine,coarse,rp,[cp,cp])
+    # A second method may share the training seed, but requires its exact codec.
+    from preconditioned_coarse import encode
+    prepared=tmp_path/'prepared';prepared.mkdir();n=8;k=np.fft.fftfreq(n)*n
+    mask=(np.hypot(k[:,None],k[None,:])<n/2);mask[0,0]=False
+    root=np.zeros((n,n,3,3),dtype='complex128')
+    for i in range(3):root[:,:,i,i]=mask*.01
+    inverse=np.linalg.pinv(root);means=np.array([[1.,2.,3.]])
+    np.savez(prepared/'codec.npz',root=root,inverse=inverse,training_plane_means=means)
+    for split in ['train','val']:
+        raw=np.load(coarse/f'{split}.npy')*np.array(cn['std'])[None,:,None,None]+np.array(cn['mean'])[None,:,None,None]
+        np.save(prepared/f'{split}.npy',encode(raw,inverse).astype('float32'))
+    meta=dict(kind='centered_fourier_preconditioned_flow',manifest=cm,normalization=cn,source_array_sha256={s:file_hash(coarse/f'{s}.npy') for s in ['train','val']},latent_array_sha256={s:file_hash(prepared/f'{s}.npy') for s in ['train','val']},codec_sha256=file_hash(prepared/'codec.npz'))
+    (prepared/'metadata.json').write_text(json.dumps(meta));newcp=tmp_path/'preconditioned.pt'
+    torch.save(dict(kind=meta['kind'],args=dict(seed=42),history=[dict(step=1000)],metadata=meta,model=FlowNet(**cfg).state_dict(),config=cfg),newcp)
+    with pytest.raises(ValueError,match='codec required'):preflight(fine,coarse,rp,[newcp])
+    mixed=preflight(fine,coarse,rp,[cp,newcp],prepared)
+    a.out=str(tmp_path/'mixed');a.coarse_checkpoints=[str(cp),str(newcp)];a.coarse_seed=10200;a.residual_seed=11200
+    evaluate(a,mixed);mr=json.loads((tmp_path/'mixed/pipeline.json').read_text())
+    assert len(mr['models'])==2 and len(set(r['coarse_kind'] for r in mr['models']))==2
+    assert all(r['samples'][0]['coarse_seed']==10200 and r['samples'][0]['residual_seed']==11200 for r in mr['models'])
     ck=torch.load(cp,weights_only=False);ck['normalization']['std'][0]=99;torch.save(ck,cp)
     with pytest.raises(ValueError,match='Coarse model'):preflight(fine,coarse,rp,[cp])
 
@@ -54,3 +74,12 @@ def test_pipeline_launcher_budget():
     r=subprocess.run(['bash','scripts/pipeline_evaluation.slurm'],cwd=root,env=dict(os.environ,PIPELINE_DRY_RUN='1'),capture_output=True,text=True,check=True)
     assert 'evaluation_only=true coarse_models=3 coarse_samples_each=32 refined_samples_each=8 euler_steps=64' in r.stdout
     assert 'max_job_minutes=5 max_job_gpu_hours=0.0833333333' in r.stdout
+
+
+def test_candidate_confirmation_freezes_update_and_fresh_noise_budget():
+    import os,subprocess
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[1]
+    r=subprocess.run(['bash','scripts/candidate_pipeline.slurm'],cwd=root,env=dict(os.environ,CANDIDATE_PIPELINE_DRY_RUN='1'),capture_output=True,text=True,check=True)
+    assert 'evaluation_only=true methods=white,preconditioned coarse_models=6' in r.stdout
+    assert 'fresh_noise=10200,11200 preconditioned_update=1000 max_job_minutes=5 gpus=1 max_gpu_hours=0.0833333333' in r.stdout

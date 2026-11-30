@@ -931,3 +931,28 @@ control, and reports average relative increment-flatness error over the declared
 separations, both directions and all components. This descriptive score is
 reported alongside spectra and the complete per-case features; it does not
 select a checkpoint automatically or establish test-set performance.
+
+The preconditioning screen62270226 completed in374 allocated GPU-seconds. All
+three seeds produced stronger non-Gaussian increment statistics than their
+matched Gaussian priors. At1,000 updates, increment-flatness error was
+0.063/0.107/0.117 versus0.250 for the common Gaussian control; first-shell energy
+ratios were0.803/0.994/0.995. At5,000 updates flatness error improved further,
+but low-mode/spectral quality deteriorated for two seeds. This is a trade-off,
+not evidence that the final checkpoint should be selected automatically.
+
+For fresh-noise confirmation the common1,000-update checkpoint is frozen for
+all three seeds, rather than choosing a different favorable checkpoint per
+seed. `scripts/candidate_pipeline.slurm` compares these three models against
+the three original white-noise models. Each draws32 new coarse samples with
+seeds10200–10231 and refines eight with residual seeds11200–11207. All128
+validation reference planes are used. This confirms new Monte Carlo draws,
+not independent validation data or independent refiner training.
+
+The pipeline evaluator requires the exact preconditioning codec when loading
+these checkpoints, decodes latent states to physical fields before fine
+normalization, records method/update tags, and saves checksummed coarse sample
+arrays for phase-control audits. Legacy checkpoints still use their original
+white-noise sampler. The confirmation is one GPU/five minutes total, no training
+or retries. Total conservative reservations then reach0.4167 of the0.5 GPU-hour
+pass cap. A positive screen is not assumed to transfer to generated-context
+refinement or fresh noise.

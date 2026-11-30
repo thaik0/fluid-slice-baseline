@@ -240,3 +240,13 @@ Coarse preconditioning implementation validation:
   training mean vector as the learned model. Spectral/mean calibration alone
   cannot establish a learned improvement. Real-data behavior remains unmeasured
   until the bounded screen completes.
+
+Mixed-method fresh-noise pipeline validation:
+
+- Four focused pipeline tests pass. The synthetic end-to-end test now composes
+  both a legacy white-noise checkpoint and a preconditioned checkpoint sharing
+  a training seed, requires the exact codec, verifies physical decoding and
+  preserved low modes, and records the new coarse/residual seed ranges.
+- The candidate launcher dry run freezes1,000 updates and10200/11200 noise bases,
+  six coarse models and one five-minute GPU allocation. Shell syntax and Python
+  compilation pass. No real confirmation result is inferred from these tests.
