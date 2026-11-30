@@ -260,3 +260,15 @@ Completed autonomous-pass validation:
 - Fresh-noise confirmation uses all128 validation references. This confirms the
   measured prototype gains, not statistical independence,3D dynamics, physical
   conservation, temporal fidelity or test-set generalization.
+
+Unused temporal-window extraction validation:
+
+- Three focused tests pass: exclusion of entire original windows and guard gaps,
+  deterministic physical-time selection, traversal/count failures, raw NetCDF
+  XY-axis mapping, coordinates, physical units, balanced z-plane counts and
+  common-shell preservation. The original reference file in the fixture has
+  coordinates but no velocity variables, demonstrating that old/train/test
+  fields are not read during new-window extraction. No normalization is fitted.
+- The CPU launcher dry run verifies zero GPUs and a ten-minute bound. Python
+  compilation, shell syntax and whitespace checks pass. Actual extraction
+  performance and later-window model results remain to be measured remotely.

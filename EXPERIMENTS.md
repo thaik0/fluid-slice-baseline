@@ -967,3 +967,42 @@ supporting a learned phase-dependent improvement beyond fitted Gaussian priors.
 Seed42's spectral deficit and missing mean/fluctuation dependence remain. The
 final assessment, resource accounting and limitations are in RESEARCH_STATUS.md.
 No additional allocation or training was launched after this confirmation.
+
+## Second autonomous pass: frozen-model temporal assessment
+
+The candidate and priors are frozen before examining new reference fields.
+Two unused windows170–190 and210–230 are selected from the existing inventory,
+16 equal physical-time bins each, with all four original z planes per snapshot.
+This gives64 planes per window and avoids the complete original train40–100,
+validation110–130 and reserved test140–160 intervals, including their10-unit
+engineering guard gap. New windows are assessment data, not a statistically
+independence-validated test set. No original normalization or Fourier prior is
+refitted. Seed42's deficit will first be diagnosed with saved weights and
+matched sampler controls, not additional training.
+
+`temporal_assessment.py` freezes snapshot identities before reading velocity
+fields, verifies actual coordinates against the original training-file header,
+reads a single contiguous variable/time volume at a time, retains the four
+planned planes, and exports physical fine/coarse arrays with hashes. The256MB
+component-buffer bound follows the384-cubed float32 source layout; all channels
+are not cached as full volumes. Before-storage common-shell preservation is
+checked in float64 with a tiny total-energy floor for empty synthetic shells.
+Partial progress is retained; reused output roots are rejected.
+
+Raw extraction uses one CPU-only allocation, four requested CPUs,8GB memory,
+ten-minute maximum. It reserves no GPU. A shared CPU admission test is used
+before submission; exhausted CPU allocation can use the permitted overrun QOS
+instead. CPU and GPU pools are distinct and scheduler limits are documented in
+[NERSC's queue policy](https://docs.nersc.gov/jobs/policy/). The pass ledger records
+CPU preparation separately from the0.5 GPU-hour cap. No automatic job retries.
+
+```bash
+python3 temporal_assessment.py plan --inventory runs/pilot/inventory.json \
+  --source-manifest runs/pilot/data/manifest.json \
+  --out runs/pilot/temporal-assessment-plan-20261130.json
+```
+
+`ASSESSMENT_PLAN`, `FLUID_DATA_ROOT` and an explicit `CPU_ACCOUNT` are required by
+`scripts/temporal_prepare.slurm`. The plan is selected from coordinate metadata,
+not from measured energy or favorable model outcomes. Original reserved-test
+velocity fields remain unopened.
