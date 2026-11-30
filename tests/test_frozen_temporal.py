@@ -39,6 +39,7 @@ def test_combined_job_is_bounded_without_training_or_refitting():
     r=subprocess.run(['bash','scripts/frozen_temporal.slurm'],cwd=root,env=dict(os.environ,FROZEN_TEMPORAL_DRY_RUN='1'),capture_output=True,text=True,check=True)
     assert 'frozen_weights=true refit_prior=false unused_windows=170-190,210-230' in r.stdout
     assert 'euler=64,128,256 heun=32,64' in r.stdout
+    assert 'working_arrays=scratch' in r.stdout
     assert 'max_job_minutes=10 max_gpu_hours=0.1666666667' in r.stdout
 
 

@@ -1044,3 +1044,12 @@ full ten-minute/one-GPU reservation (maximum0.1667 GPU-hours). The original
 CPU-only preparation script remains available for future workflows
 with practical CPU admission; its configured bound is ten minutes. No automatic
 retries or further training are triggered by completion.
+
+Storage correction: job62306740 failed after22 allocated seconds because the
+home filesystem rejected writable NumPy maps, before extracting velocity
+fields. Working arrays now default to `$SCRATCH/fluid-slice-baseline/` and a
+tiny writable-map round trip runs on the compute node before extraction.
+Small provenance and JSON reports are copied to the home run folder on exit;
+large arrays remain in scratch and are subject to scratch retention policy.
+The failed attempt remains in the resource ledger. The corrected run keeps
+the same frozen selection, weights, priors and ten-minute bound.
