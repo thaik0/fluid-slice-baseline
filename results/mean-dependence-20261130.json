@@ -1,0 +1,69 @@
+{
+  "source_manifest_sha256": "99e7648ea369663d5345698a5f84330aa1987aee5d0f36f3d625582920d7b218",
+  "source_array_sha256": {
+    "train": "33e2ecdae86f1d927a281b7013a094769b55a7e26d41951d0e396226a4ea9303",
+    "val": "14b6fb09fa497f2da0d38da41b711fbfa2b34d202336a0531cd84df33cf498d6"
+  },
+  "splits": {
+    "train": {
+      "planes": 512,
+      "snapshots": 128,
+      "mean_energy_mean": 0.27740586161377023,
+      "fluctuation_energy_mean": 2.3346743471325517,
+      "mean_energy_std": 0.24437209910259441,
+      "fluctuation_energy_std": 0.4201517819246107,
+      "total_energy_std": 0.4079140666742364,
+      "independent_same_marginals_total_energy_std": 0.486050658547269,
+      "plane_mean_mean": [
+        -0.004608710561031736,
+        0.007647746830141723,
+        2.1216507284977395e-08
+      ],
+      "plane_mean_std": [
+        0.5074652323303959,
+        0.545170645723689,
+        1.7333074318261596e-09
+      ],
+      "plane_mean_energy_vs_fluctuation_energy_correlation": -0.340162960059467,
+      "snapshot_average_energy_correlation": -0.8730145030183045,
+      "circular_time_shift_correlation_quantiles": [
+        -0.10866712438123527,
+        0.0014738157527225753,
+        0.060851938836743676
+      ],
+      "snapshot_mean_energy_lag1_correlation": 0.8950961955587199,
+      "snapshot_fluctuation_energy_lag1_correlation": 0.8424055412189233
+    },
+    "val": {
+      "planes": 128,
+      "snapshots": 32,
+      "mean_energy_mean": 0.270819041546177,
+      "fluctuation_energy_mean": 2.3379391422972327,
+      "mean_energy_std": 0.18236870424848978,
+      "fluctuation_energy_std": 0.42847097038936577,
+      "total_energy_std": 0.4200414625882871,
+      "independent_same_marginals_total_energy_std": 0.4656669590551577,
+      "plane_mean_mean": [
+        -0.001907748581687995,
+        0.004786088469745004,
+        2.1996500570963943e-08
+      ],
+      "plane_mean_std": [
+        0.4473885976171765,
+        0.5843414923373136,
+        1.7921470306323217e-09
+      ],
+      "plane_mean_energy_vs_fluctuation_energy_correlation": -0.258581033057102,
+      "snapshot_average_energy_correlation": -0.8627893420798053,
+      "circular_time_shift_correlation_quantiles": [
+        -0.16837519156422798,
+        0.06160350337397094,
+        0.2102948255679172
+      ],
+      "snapshot_mean_energy_lag1_correlation": 0.6903248897532629,
+      "snapshot_fluctuation_energy_lag1_correlation": 0.6581535931744977
+    }
+  },
+  "source_sha256": "f4905c3c3c83527ca10c4977cb339c0a7397a55676c4e0ab2daeef6dbd731b2e",
+  "warning": "Descriptive energy dependence only; small correlation does not establish independence. Circular time shifts preserve z grouping but are not a calibrated null under temporal dependence/nonstationarity. No p-values, iid confidence intervals, test fields, training or prior refits. Means and fluctuations are computed from the same plane; any observed relation does not identify a causal mechanism."
+}

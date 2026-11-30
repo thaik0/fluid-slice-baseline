@@ -81,9 +81,28 @@ we have not established independence, stationarity, effective sample size or
 confidence intervals. The original 10-unit guard gap is not validated by these
 numbers. Snapshot-level results are retained for a future correlation audit.
 
-The independently bootstrapped mean prior still omits mean/fluctuation
-dependence. That limitation remains unresolved, rather than being fixed by
-good mean spread or fitted spectra. These remain XY velocity cuts of 3D
+A follow-up local CPU audit now measures a concrete limitation of the
+independently bootstrapped mean prior. Mean-flow energy and centered fluctuation
+energy have per-plane correlations of **-0.340 in training and -0.259 in
+validation**. Holding both observed energy marginals fixed but making them
+independent would increase total-energy standard deviation from 0.408 to 0.486
+in training and from 0.420 to 0.466 in validation, approximately 19% and 11%. This
+is an empirical product-marginal calculation, not a measurement of the current
+generator's total-energy error. It establishes a joint statistic that the
+factorized prior cannot reproduce while matching both marginals. It does not
+explain seed 42's separate centered-fluctuation spectrum deficit.
+
+![Real-data mean/fluctuation coupling](figures/mean-dependence-20261130.png)
+
+The four-plane snapshot averages show stronger anticorrelation, but the current
+generator samples individual planes and is not a joint multi-plane simulator.
+Strong temporal autocorrelation also prevents treating the planes or snapshots
+as independent observations. No calibrated significance claim is made. A
+future mean-conditioned coarse flow, sampling a training mean first and
+conditioning the fluctuation generator on it, is now a motivated comparison;
+it has not been trained or validated. The audit code is
+`audit_mean_dependence.py`; compact metrics and input hashes are in
+`results/mean-dependence-20261130.json`. These remain XY velocity cuts of 3D
 simulation fields, not a 2D fluid dynamics simulator or a 3D scalability result.
 
 ## Implemented next step and resource accounting

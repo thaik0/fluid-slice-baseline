@@ -1108,3 +1108,15 @@ training seeds. Examine all component-wise phase controls and seed-level
 trade-offs regardless of this descriptive rule. Passing is not adoption or
 statistical significance; a spectral gain achieved by reverting to Gaussian
 structure does not resolve the research objective.
+
+### Cached-data mean/fluctuation dependence audit
+
+`audit_mean_dependence.py` verifies original coarse train/validation array hashes
+and uses local CPU only. Compute M=0.5|plane mean velocity|² and
+F=0.5 spatial mean|velocity-plane mean|². Record paired energy correlation,
+snapshot-group averages, lag-one descriptive correlations, and the exact
+product-marginal prediction Var(M+F)=Var(M)+Var(F). This is contrasted with the
+observed paired total variance. Circular time shifts retain z grouping and are
+descriptive controls, not calibrated null tests. A synthetic fixed-total-energy
+example and enumeration of its independent product verify the decomposition.
+No independent sampling claim, original test access, fit, or GPU allocation.

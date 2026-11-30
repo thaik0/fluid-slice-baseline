@@ -38,6 +38,11 @@ def test_matched_three_arm_training_and_phase_screen(tmp_path,monkeypatch):
         assert np.isfinite([r['shell1_ratio'],r['spectrum_l1'],r['flatness_error']]).all()
         assert 'phase_per_plane_flatness' in r and r['nfe']==64
     assert not (data/'test.npy').exists()
+    from collect_gaussian_bridge import summarize
+    import pytest
+    assert len(summarize(d)['arms'])==3
+    d['rows'][1]['training_schedule_sha256']='changed'
+    with pytest.raises(ValueError,match='Unmatched'):summarize(d)
 
 
 def test_bridge_job_has_a_single_bounded_allocation():
