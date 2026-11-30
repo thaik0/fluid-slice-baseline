@@ -43,11 +43,11 @@ commands reuse a login the user establishes normally. From a Mac terminal:
 
 ```bash
 ssh -M -S /tmp/fluid-baseline-ssh \
-  -o ControlPersist=2h -o ServerAliveInterval=60 \
+  -o ControlPersist=4h -o ServerAliveInterval=60 \
   -N -f tak86@perlmutter.nersc.gov
 ```
 
-This intentionally keeps an authenticated connection available for up to two
+This intentionally keeps an authenticated connection available for up to four
 hours after its last client disconnects. Check/revoke it with:
 
 ```bash
