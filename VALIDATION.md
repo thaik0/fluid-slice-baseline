@@ -228,3 +228,15 @@ Canonical-reference and phase-control validation:
   while detecting a change in higher-order spatial structure.
 - Five focused pipeline/reference/phase tests pass. No new GPU generation was
   used for these audits. They correct reference bookkeeping, not model outputs.
+
+Coarse preconditioning implementation validation:
+
+- Three focused tests pass: physical codec scaling/phase round trips; training-
+  only fit isolation under validation changes; a synthetic prepare/train/sample
+  run with finite physical diagnostics and source-checksum rejection; and the
+  one-allocation three-seed ten-minute budget plan. No reserved test data are
+  present in the synthetic fixture.
+- The matched Gaussian reference uses exactly the same latent noise and sampled
+  training mean vector as the learned model. Spectral/mean calibration alone
+  cannot establish a learned improvement. Real-data behavior remains unmeasured
+  until the bounded screen completes.

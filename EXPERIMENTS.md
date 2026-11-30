@@ -873,3 +873,53 @@ randomizing common Fourier mode phases. It reports pooled and per-plane
 increment flatness. This tests whether higher-order discrepancies remain after
 preserving per-plane second-order statistics, using CPU work only. No neural
 training or test data are involved.
+
+## Focused coarse preconditioning candidate
+
+The baseline assessment isolated missing phase-dependent increment structure and
+weak low-mode energy in coarse generation, while confirming useful conditional
+refinement. `preconditioned_coarse.py` tests a specific representation bundle:
+center each physical training plane; fit its joint Fourier covariance C(k)
+using training planes only; whiten retained nonzero modes with the pseudoinverse
+square root; train the same width32/GroupNorm/circular FlowNet in that centered
+latent representation. The standard flow velocity MSE and Euler sampler remain,
+but loss units differ from the original physical-normalized task and must not
+be compared numerically. Noise, predicted velocity and sampling state are
+projected to0<|integer k|<48 on the96 grid.
+
+With A=FFT(x−plane_mean)/N² and L=sqrt(C), the latent field is
+IFFT(N L⁺ A); decoding multiplies latent Fourier coefficients by N L.
+Target latent modes and initial Gaussian modes have comparable second-order
+scales. The codec is fixed before training. Per-plane means are sampled jointly
+from the training empirical mean vectors and added independently of learned
+fluctuations. Thus mean spread and much spectral structure are fitted-prior
+properties, not learned successes; mean/fluctuation dependence is not modeled.
+This bundle is not a single-factor causal attribution to one transform.
+
+CPU preparation writes checksummed latent train/validation arrays and the codec,
+checks physical retained-mode round trips, and never reads test data. Changing
+validation values leaves fitted roots/training means unchanged. Evaluation
+compares generated fields with the exact matched Gaussian prior using the same
+initial latent noise and sampled mean vector. Increment flatness/phase-sensitive
+structure must improve beyond that prior for learned progress to be credible.
+
+One allocation runs training seeds42–44 sequentially for5,000 updates each and
+screens saved updates1,000/3,000/5,000 using32 common Euler64 samples. The whole
+job is capped at10 minutes/one GPU (maximum0.1667 GPU-hours), no retries. Together
+with the two prior five-minute reservations, this reserves0.3333 of the0.5
+GPU-hour autonomous-pass cap. Source/codec/data hashes and checkpoints are
+recorded; the held-out test split remains unused.
+
+```bash
+python3 preconditioned_coarse.py prepare --data "$COARSE_DATA" \
+  --out runs/pilot/preconditioned96-data
+export PRECONDITIONED_DATA="$PWD/runs/pilot/preconditioned96-data"
+# Explicit GPU_ACCOUNT and permitted account/QoS are still required.
+sbatch --account="$GPU_ACCOUNT" --qos=shared_overrun \
+  --time-min=00:10:00 --export=ALL scripts/preconditioned_coarse.slurm
+```
+
+Outputs: `runs/preconditioned-coarse-JOBID/seed-SEED/{train,eval-UPDATE}`.
+Checkpoint selection remains exploratory validation selection. A successful
+screen would require a separate fresh-noise confirmation and generated-context
+composition; no such success is assumed or automatically scheduled here.
