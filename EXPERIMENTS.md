@@ -1062,3 +1062,49 @@ coarse checkpoints, use `--coarse-method heun --coarse-steps 32 --steps 64`.
 This keeps the refiner at64 Euler steps while the coarse stage uses64 model
 evaluations. Historical defaults remain Euler64; the latest coarse comparison
 does not claim a new Heun end-to-end confirmation.
+
+## Analytic Gaussian bridge residual screen: predeclared November 30
+
+The matched Heun study found persistent low-mode attenuation in the frozen
+preconditioned generator. Test whether explicitly providing a known Gaussian
+velocity reduces the burden on the learned field. For independent equal-
+covariance Gaussian endpoints Z and Y, Xt=(1-t)Z+tY has variance factor
+s(t)=(1-t)^2+t^2, and E[Y-Z|Xt]=((2t-1)/s(t))Xt. Integrating that Gaussian-only
+velocity returns the initial distribution at t=1. This formula is derived
+directly from Gaussian conditional moments and is covered by synthetic tests.
+The general conditional vector-field regression framework is described in
+[Lipman et al., Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747).
+This is an exploratory parameterization change, not a claim of a novel method
+or a demonstrated variance-reduction result.
+
+Three fixed arms: unchanged standard initialization; zero output head without
+the analytic term; zero output head plus the analytic Gaussian velocity. The
+last two share identical initial backbone weights. All arms use the same
+training examples, translations, random noise/time draws, optimizer, 1,000
+updates, width32 and training seeds42/43/44. The zero-head arm separates the
+initialization effect from the analytic term. Compare generated statistics,
+not falling loss alone; t=.5 validation is a limited diagnostic because the
+analytic velocity vanishes at that time. Training schedule and final RNG hashes
+must match within each seed.
+
+Reuse the exact prior and original128-plane validation reference. Draw32 matched
+generation seeds20200–20231 with Heun32,64 model evaluations. Record shell1
+energy ratio, full spectrum L1, increment-flatness error, and per-plane flatness
+before/after exact-spectrum phase scrambling. A Gaussian-only matched prior
+remains the baseline; fitted spectra are not learned success. No future-window
+selection, reserved-test access, refiner training, or automatic checkpoint
+replacement. Report all nine arm/seed results even if negative. A screen result
+would still require fresh-noise and later-window confirmation before adoption.
+
+Use a single ten-minute one-A100 allocation, no automatic retries. Its0.1667
+GPU-hour reservation plus the preceding two attempts'0.3333 reaches the same
+November30 conservative0.5 GPU-hour cap. Actual completed usage is accounted
+separately. Scripts: `gaussian_bridge_screen.py`, `scripts/gaussian_bridge.slurm`.
+
+Screen decision rule: call an arm promising for confirmation only if its mean
+spectral L1 is lower without a worse mean increment-flatness error than the
+matched standard arm, with spectral improvement in at least two of three
+training seeds. Examine all component-wise phase controls and seed-level
+trade-offs regardless of this descriptive rule. Passing is not adoption or
+statistical significance; a spectral gain achieved by reverting to Gaussian
+structure does not resolve the research objective.
