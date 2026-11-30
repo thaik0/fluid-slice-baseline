@@ -121,7 +121,7 @@ The manifest rejects duplicate times/records and cross-split gaps smaller than
 `minimum_time_gap`; it checks each requested time against the actual file
 coordinate. It cannot discover duplicates with misleading coordinates or prove
 independence. Export records the manifest hash and computes per-channel means
-and population standard deviations from training planes only, in float64.
+and population standard deviations from training planes only, in float 64.
 Validation/test use those same statistics. Disk arrays contain normalized data;
 all reported physical metrics undo normalization first.
 
@@ -253,7 +253,7 @@ Neither the inventory nor generated manifests should be committed.
 
 Generated manifests enable coordinate checks during preparation. Stored spatial
 coordinates must be uniform and agree with the specified spacing (allowing
-float32 coordinate roundoff). The coordinate span plus one grid spacing estimates
+float 32 coordinate roundoff). The coordinate span plus one grid spacing estimates
 the periodic box length; units and periodicity still require source confirmation.
 Preparation prints progress and writes `preparation.json` with dimensions,
 plane counts, raw training normalization, normalized means/std per split and
@@ -293,7 +293,7 @@ comparison checks.
 
 For the next isolated coarse-to-fine experiment, see **Real-coarse conditional
 residual refinement** in [EXPERIMENTS.md](EXPERIMENTS.md). Start with the CPU
-geometry/provenance check; the optional single GPU pilot is capped at15 minutes.
+geometry/provenance check; the optional single GPU pilot is capped at 15 minutes.
 Supplied coarse modes are preserved exactly up to numerical precision, so only
 residual quality is learned and evaluated at this stage.
 
@@ -301,7 +301,11 @@ The saved refinement checkpoints can be compared without new training using
 `compare_refinement.py`; see the evaluation-only checkpoint/sampler workflow in
 [EXPERIMENTS.md](EXPERIMENTS.md). Its single GPU job has a five-minute total cap.
 
-To check the saved3,000-update refiner on32 additional validation planes and an
+To check the saved 3,000-update refiner on 32 additional validation planes and an
 8-context matched conditioning ablation, use `confirm_refinement.py`; the CPU
 preflight and capped five-minute evaluation job are documented in
 [EXPERIMENTS.md](EXPERIMENTS.md). This uses real coarse context and no new training.
+
+The [November 29 research assessment](RESEARCH_STATUS.md) distinguishes verified
+conditioning behavior from the current coarse generator's limitations, including
+phase-control evidence, corrected reference comparisons and measured resource use.

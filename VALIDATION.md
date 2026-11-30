@@ -250,3 +250,13 @@ Mixed-method fresh-noise pipeline validation:
 - The candidate launcher dry run freezes1,000 updates and10200/11200 noise bases,
   six coarse models and one five-minute GPU allocation. Shell syntax and Python
   compilation pass. No real confirmation result is inferred from these tests.
+
+Completed autonomous-pass validation:
+
+- All82 tests pass on the final implementation. Real GPU jobs exited0:0 and
+  canonical references, generated-array hashes, frozen checkpoint versions,
+  fresh noise ranges, phase-control spectra and physical low-mode preservation
+  were audited. Four allocations used679 one-A100 seconds (0.1886 GPU-hours).
+- Fresh-noise confirmation uses all128 validation references. This confirms the
+  measured prototype gains, not statistical independence,3D dynamics, physical
+  conservation, temporal fidelity or test-set generalization.

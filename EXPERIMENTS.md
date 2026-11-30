@@ -956,3 +956,14 @@ white-noise sampler. The confirmation is one GPU/five minutes total, no training
 or retries. Total conservative reservations then reach0.4167 of the0.5 GPU-hour
 pass cap. A positive screen is not assumed to transfer to generated-context
 refinement or fresh noise.
+
+Fresh-noise confirmation62273655 completed in133 allocated GPU-seconds. The
+frozen1,000-update preconditioned candidate improved average increment-flatness
+error0.206→0.097 versus the original three models and generated-context spatial
+alignment0.306→0.507 (real full-validation0.745). Coarse first-shell ratios were
+0.762/0.979/0.972 versus0.601/0.558/0.531. Phase-scrambling generated fields while
+retaining exact spectra removes their enhanced per-plane increment flatness,
+supporting a learned phase-dependent improvement beyond fitted Gaussian priors.
+Seed42's spectral deficit and missing mean/fluctuation dependence remain. The
+final assessment, resource accounting and limitations are in RESEARCH_STATUS.md.
+No additional allocation or training was launched after this confirmation.

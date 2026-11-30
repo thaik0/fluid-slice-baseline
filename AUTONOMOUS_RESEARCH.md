@@ -5,25 +5,26 @@ without requiring the user to relay each command or approve each hypothesis.
 Use evidence to decide the next experiment; report decisions and limitations.
 A productive, falsifiable result is the objective, not a promised breakthrough.
 
-Start by retrieving the completed fresh-context/conditioning check62000202.
-Verify data/checkpoint hashes, context exclusions, matched noise/carrier, residual
-bands and per-context conditioning probes before interpreting the aggregates.
-The provisional reference is saved checkpoint3000/Euler64. Validation indices
-are additional planes in the same provisional split, not independent test data.
+Read RESEARCH_STATUS.md and the local resource ledger before continuing. The
+November 29 pass retrieved and audited the existing results, verified conditional
+spatial organization, tested a training-only Fourier-preconditioned coarse
+candidate, and confirmed it on fresh noise with end-to-end refinement. The
+current prototype is the preconditioned 96-grid 1,000-update candidate plus the
+projected 3,000-update refiner; original white-noise models remain controls.
 
-If fresh results support residual quality and context usefulness, the next
-candidate is a small evaluation of generated coarse context through the saved
-refiner, reporting coarse deficits separately from added residual detail. If
-conditioning fails or residual quality does not transfer, diagnose using saved
-weights before proposing further training. The coarse generator's first-shell
-and mean biases remain central; preserved modes cannot be repaired by refinement.
+Do not equate fitted spectral/mean priors with learned success. Retain Gaussian
+and exact-spectrum phase controls. The independent temporal-block validation,
+seed 42 trade-off and missing mean/fluctuation dependence are the next research
+questions. The provisional split and untouched reserved test remain explicit.
+No jobs remain active at completion of this bounded pass.
 
 Resource discipline:
 
-- Existing GPU permissions cover the specified evaluation workflow, not an
-  open-ended training campaign. Keep the existing one-GPU/five-minute evaluation
-  cap and do not infer a larger allocation budget from permission to use
-  reasonable ChatGPT/Codex usage. No new training sweep or automatic retries.
+- The November 29 autonomous pass has a 0.5 GPU-hour total cap, one active job
+  at a time, and five-minute evaluation allocations. Small additional training
+  requires diagnostic justification within that cap; no broad sweep or
+  automatic retries. Record full requested wall time conservatively before
+  submitting. Completed evidence and the next candidate are in RESEARCH_STATUS.md.
 - Record the concrete job plan, provenance, resource bound and results. Submit
   at most one job at a time, and stop on errors or an exhausted approved budget.
 - Use local scripts for collection, accounting and timed waiting. The
