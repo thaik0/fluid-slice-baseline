@@ -44,3 +44,11 @@ def test_three_seed_job_has_one_ten_minute_budget():
     r=subprocess.run(['bash','scripts/preconditioned_coarse.slurm'],cwd=root,env=dict(os.environ,PRECONDITIONED_DRY_RUN='1'),capture_output=True,text=True,check=True)
     assert 'training_seeds=42,43,44 updates_each=5000 evaluations=1000,3000,5000 samples_each=32' in r.stdout
     assert 'max_job_minutes=10 max_job_gpu_hours=0.1666666667' in r.stdout
+
+
+def test_decoded_white_noise_matches_the_independent_gaussian_null():
+    from coarse_null import fit,draw
+    rng=np.random.default_rng(2);n=16;raw=rng.normal(size=(12,3,n,n));means,root=fit(raw)
+    k=np.fft.fftfreq(n)*n;mask=np.hypot(k[:,None],k[None,:])<n/2;mask[0,0]=False;root*=mask[...,None,None]
+    s=25;rng=np.random.default_rng(s);white=rng.normal(size=(3,n,n));latent=np.fft.ifft2(np.fft.fft2(white)*mask).real;mean=means[int(rng.integers(len(means)))]
+    np.testing.assert_allclose(decode(latent,root,mean),draw(means,root,s),atol=1e-12)
