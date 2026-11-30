@@ -272,3 +272,18 @@ Unused temporal-window extraction validation:
 - The CPU launcher dry run verifies zero GPUs and a ten-minute bound. Python
   compilation, shell syntax and whitespace checks pass. Actual extraction
   performance and later-window model results remain to be measured remotely.
+
+Frozen temporal/sampler assessment validation:
+
+- Seven focused tests pass across raw extraction and assessment. Euler/Heun
+  samplers are checked against exact Gaussian transport; matched-cost Heun32
+  has substantially smaller numerical error than Euler64. Invalid solvers,
+  altered arrays/source manifests and incomplete metadata are rejected.
+- A complete synthetic IO/provenance/conditional-inference smoke exercises
+  20 declared coarse solver cases with mocked coarse trajectories (whose
+  mathematics is tested separately), two future windows and unchanged frozen
+  checkpoint hashes. It runs without a test array. Physical prediction quality
+  is not established by this smoke.
+- Launcher tests verify frozen weights, no prior refit, the declared new noise
+  ranges, one GPU and a ten-minute total cap. Compilation, shell syntax and
+  whitespace checks pass. Real later-window/sampler outcomes are unmeasured.

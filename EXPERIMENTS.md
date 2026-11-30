@@ -1006,3 +1006,41 @@ python3 temporal_assessment.py plan --inventory runs/pilot/inventory.json \
 `scripts/temporal_prepare.slurm`. The plan is selected from coordinate metadata,
 not from measured energy or favorable model outcomes. Original reserved-test
 velocity fields remain unopened.
+
+The observed CPU admission estimates were impractical for this pass (overnight
+for a whole CPU node and much later for the small shared pool). No CPU job was
+submitted. The selected execution route is therefore a single shared GPU job
+capped at ten minutes, combining bounded CPU extraction and saved-weight
+assessment. The GPU is reserved during extraction; this is explicitly charged
+against the pass's conservative GPU-hour cap and recorded separately in stage
+timings. Future fields are cached for reuse, so extraction is not repeated for
+each sampler or model.
+
+`assess_frozen_temporal.py` verifies the frozen first-pass checkpoint/codec
+checksums and the newly prepared field hashes. It compares primary coarse
+seeds42–44 at1,000 updates, plus a clearly labeled seed42/5,000 diagnostic,
+with matched Gaussian noise16200–16231. Samplers are Euler64/128/256 and
+Heun32/64; Heun32 and Euler64 have the same number of model evaluations.
+Batched evaluation uses the same batch size and noise across all solver arms.
+Original-validation and both future references are reported separately.
+
+First-shell linear gain relative to each draw's own Gaussian prior is a
+transport diagnostic, not a fit against paired ground truth. It can distinguish
+near-scalar low-mode gain changes from larger phase changes but does not
+establish a causal architectural explanation. No post-hoc amplitude correction
+is applied to generated fields.
+
+Conditional transfer uses real coarse contexts from four evenly spaced
+snapshots per future window, all four z planes (16 contexts/window), noise
+14200–14231, and the frozen3,000-update refiner. Residual comparisons use exactly
+those same16 reference contexts. Whole-window references and reused previous
+unconditional pipeline spectra are separately labeled, preventing the prior
+reference-population mismatch. No model/normalization/prior is fitted on these
+windows, and no original reserved-test fields are read.
+
+The execution script is `scripts/frozen_temporal.slurm`. It records CPU-extraction
+and mixed assessment wall times, source commit, scheduler settings and the
+full ten-minute/one-GPU reservation (maximum0.1667 GPU-hours). The original
+five-minute CPU-only preparation script remains available for future workflows
+with practical CPU admission; its configured bound is ten minutes. No automatic
+retries or further training are triggered by completion.
