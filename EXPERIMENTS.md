@@ -1041,6 +1041,6 @@ windows, and no original reserved-test fields are read.
 The execution script is `scripts/frozen_temporal.slurm`. It records CPU-extraction
 and mixed assessment wall times, source commit, scheduler settings and the
 full ten-minute/one-GPU reservation (maximum0.1667 GPU-hours). The original
-five-minute CPU-only preparation script remains available for future workflows
+CPU-only preparation script remains available for future workflows
 with practical CPU admission; its configured bound is ten minutes. No automatic
 retries or further training are triggered by completion.
