@@ -923,3 +923,11 @@ Outputs: `runs/preconditioned-coarse-JOBID/seed-SEED/{train,eval-UPDATE}`.
 Checkpoint selection remains exploratory validation selection. A successful
 screen would require a separate fresh-noise confirmation and generated-context
 composition; no such success is assumed or automatically scheduled here.
+
+`collect_preconditioned.py` audits the complete three-seed/three-checkpoint
+screen, requiring identical codec/reference/matched-Gaussian fields and unchanged
+generated-array hashes. It checks that mean-prior statistics match the Gaussian
+control, and reports average relative increment-flatness error over the declared
+separations, both directions and all components. This descriptive score is
+reported alongside spectra and the complete per-case features; it does not
+select a checkpoint automatically or establish test-set performance.
