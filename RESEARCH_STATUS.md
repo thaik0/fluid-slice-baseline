@@ -8,6 +8,57 @@ also a substantial remaining gap to the real statistics.
 
 ![Frozen temporal assessment](figures/assessment-20261130.png)
 
+## Follow-up: initialization helps one seed, not a robust Gaussian-bridge fix
+
+A paired three-arm comparison is now complete: standard initialization, a zero
+output head, and a zero output head plus analytic Gaussian velocity. Each arm
+used the same three training seeds, training examples/translations/noise/time
+draws, frozen training-only Fourier prior, 1,000 updates and 32 new matched draws
+with Heun32. Training schedule and final RNG hashes match within each seed.
+Only the original validation reference was used; no later-window fields were
+read for this screen. All nine models and their controls are reported.
+
+| Training parameterization | Mean spectral L1 | Mean increment-flatness error | Seeds with lower spectral error than standard |
+|---|---:|---:|---:|
+| Standard |0.106|0.096|—|
+| Zero output head |0.080|0.088|1/3|
+| Gaussian velocity + zero output head |0.139|0.117|1/3|
+
+The zero head improves both average scores, but its spectral improvement comes
+from seed 42: first-shell energy/real rises from 0.757 to 0.947. For seed 43 it
+falls from 1.042 to 0.841, and for seed 44 from 1.071 to 0.929; spectral L1 worsens
+in both. The analytic term worsens spectral L1 relative to the zero-head control
+in all three seeds. Thus neither alternative passes the predeclared requirement
+of lower average spectral error, no worse average flatness error, and spectral
+improvement in at least two seeds. This is a descriptive screening rule, not a
+significance test. We retain the existing prototype and do not promote the
+best-looking seed or the average alone.
+
+All arms still show phase-dependent structure: mean per-plane one-cell increment
+flatness is roughly 4.0–5.0 and falls near 3 after exact-spectrum phase scrambling.
+The failed Gaussian-bridge screen does not imply that analytic baselines cannot
+work with other training lengths or designs. It shows no robust benefit in this
+fixed 1,000-update comparison. No longer-training sweep was launched.
+
+[Paired comparison figure](figures/gaussian-bridge-20261130.png) ·
+[All nine compact results](results/gaussian-bridge-20261130.json).
+The scripts are `gaussian_bridge_screen.py` and `collect_gaussian_bridge.py`.
+The data-dependence audit below now motivates mean-conditioned fluctuation
+sampling as a concrete next experiment. It is a separate issue from the
+centered low-mode deficit; that deficit remains unresolved.
+
+Job 62310067 completed 0:0 in 166 one-A100 seconds. Its pending wall limit was
+reduced from ten to five minutes using measured training runtimes; the original
+ten-minute reservation is still counted conservatively. Including the two
+earlier attempts, November 30 actual usage is 393 GPU-seconds, 0.1092 GPU-hours;
+full original reservations total the 0.5 GPU-hour cap. No further GPU allocation
+was submitted. The new CPU audit uses local prepared arrays with verified
+source hashes. **All 93 tests pass.** Current evidence and ledger are under
+`runs/bridge-screen-20261130/`; raw screen report SHA256 is recorded in the
+committed compact results. Source commit for the GPU comparison: `4093b26`.
+
+## Frozen temporal assessment
+
 The models, normalization, Fourier prior and 1,000-update checkpoint choice were
 frozen before reading fields from times 170–190 and 210–230. Each window contains
 16 preselected snapshots with four z planes each,64 planes total. The original

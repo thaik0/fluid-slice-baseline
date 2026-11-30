@@ -1120,3 +1120,13 @@ observed paired total variance. Circular time shifts retain z grouping and are
 descriptive controls, not calibrated null tests. A synthetic fixed-total-energy
 example and enumeration of its independent product verify the decomposition.
 No independent sampling claim, original test access, fit, or GPU allocation.
+
+The screen completed as62310067 (0:0,166 one-A100 allocated seconds). Its
+pending time limit was shortened to five minutes using previous measured
+training rates, while retaining the full original ten-minute reservation in
+the cap ledger. Neither alternative passes the predeclared criterion. The
+Gaussian bridge is not adopted; the zero head's average improvement masks a
+spectral gain in only one of three seeds. All nine results and phase controls
+are retained in `results/gaussian-bridge-20261130.json`. No longer-training
+sweep or end-to-end claim is made. Mean-conditioned coarse generation is the
+next motivated comparison based on the separate cached-data dependence audit.

@@ -42,7 +42,8 @@ def main():
             rows=sorted([r for r in s['rows'] if r['arm']==arm],key=lambda r:r['training_seed']);ax.bar(x+(j-1)*.23,[r[key] for r in rows],width=.22,label=label,color=color)
         ax.set(xticks=x,xticklabels=seeds,xlabel='Matched training seed',ylabel='First-shell energy / real' if key=='shell1_ratio' else 'Relative increment-flatness error',title=title)
         ax.axhline(1 if key=='shell1_ratio' else s['gaussian_flatness_error'],ls='--',color='black',lw=1)
-    axs[0,0].legend(fontsize=8)
+    axs[0,0].legend(fontsize=8,loc='lower left')
+    axs[0,1].text(.04,.93,'Dashed: matched Gaussian control',transform=axs[0,1].transAxes,fontsize=9)
     ax=axs[1,0]
     for arm,color,label in zip(ARMS,colors,labels):
         rows=[r for r in s['rows'] if r['arm']==arm];ax.scatter([r['spectrum_l1'] for r in rows],[r['flatness_error'] for r in rows],color=color,label=label)

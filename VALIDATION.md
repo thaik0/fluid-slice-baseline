@@ -304,3 +304,13 @@ are descriptive; neither independent test performance nor temporal stationarity
 is established. Before-storage common-shell geometry errors were below1.3e-15.
 See `RESEARCH_STATUS.md` for measured transfer, solver convergence, remaining
 seed42 weakness, refiner limitations and the counted failed storage attempt.
+
+## Follow-up bridge and energy-dependence checks
+
+All 93 tests pass. Tests cover the analytic Gaussian conditional moment and
+Gaussian-only identity transport, equal RNG/backbone initialization across
+controls, paired training schedules in a small complete screen, rejection of
+unmatched collector inputs, and energy decomposition on a deliberately coupled
+example versus its full empirical product marginals. The real nine-model
+comparison completed0:0 and neither alternative passes the predeclared screen
+criterion. See `RESEARCH_STATUS.md` for seed-level trade-offs.
